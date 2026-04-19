@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NewsWave</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">📰 NewsWave</div>
+      <form action="/search" method="GET" class="search-form">
+        <input type="text" name="q" placeholder="Search news..." value="<%= query %>" />
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <nav class="categories">
+    <% categories.forEach(cat => { %>
+      <a href="/?category=<%= cat %>" class="cat-btn <%= category === cat ? 'active' : '' %>">
+        <%= cat.charAt(0).toUpperCase() + cat.slice(1) %>
+      </a>
+    <% }) %>
+  </nav>
+
+  <main>
+    <% if (query) { %>
+      <h2 class="section-title">Results for: "<%= query %>"</h2>
+    <% } else { %>
+      <h2 class="section-title"><%= category.charAt(0).toUpperCase() + category.slice(1) %> Headlines</h2>
+    <% } %>
+
+    <% if (error) { %>
+      <div class="error-box"><%= error %></div>
+    <% } %>
+
+    <div class="news-grid">
+      <% articles.forEach((article, i) => { %>
+        <a class="card <%= i === 0 ? 'card-featured' : '' %>" href="<%= article.url %>" target="_blank" rel="noopener">
+          <div class="card-img-wrap">
+            <img src="<%= article.urlToImage %>" alt="<%= article.title %>" loading="lazy" onerror="this.parentElement.style.display='none'"/>
+          </div>
+          <div class="card-body">
+            <span class="card-source"><%= article.source.name %></span>
+            <h3 class="card-title"><%= article.title %></h3>
+            <% if (article.description) { %>
+              <p class="card-desc"><%= article.description.substring(0, 100) %>...</p>
+            <% } %>
+            <span class="card-date"><%= new Date(article.publishedAt).toDateString() %></span>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  </main>
+
+  <footer>
+    <p>Built with ❤️ using Express, Node.js & NewsAPI</p>
+  </footer>
+</body>
+</html>
